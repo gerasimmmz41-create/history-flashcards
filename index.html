@@ -27,7 +27,7 @@
           deck=JSON.parse(dataNode.textContent);
         }else{
           const sourceScript=parsed.querySelector('script:not([src])');
-          const match=sourceScript&&sourceScript.textContent.match(/(?:const|let|var)\\s+deck\\s*=\\s*(\\{[\\s\\S]*?\\})\\s*;/);
+          const match=sourceScript&&sourceScript.textContent.match(/(?:const|let|var)\s+deck\s*=\s*(\{[\s\S]*?\})\s*;/);
           if(!match)continue;
           deck=JSON.parse(match[1]);
         }
