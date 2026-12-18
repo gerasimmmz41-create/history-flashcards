@@ -1,1 +1,42 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>НМТ з історії України — флешкартки</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#192b42;font:17px system-ui,sans-serif}header{background:#263d75;color:white;padding:32px 20px}header div,main{max-width:850px;margin:auto}h1{font-size:clamp(27px,5vw,40px);margin:0}main{padding:24px 16px}a{display:block;background:white;border:1px solid #d4dff0;border-radius:16px;padding:22px;margin:14px 0;text-decoration:none;color:#263d75;box-shadow:0 3px 12px #14243d12}a:focus-visible{outline:3px solid #f4a900}strong{display:block;font-size:21px}small{display:block;margin-top:10px;color:#506078}footer{color:#506078;margin-top:32px}</style></head><body><header><div><h1>НМТ з історії України</h1><p>Бібліотека інтерактивних флешкарток</p></div></header><main><p>Оберіть тему для повторення та самоперевірки.</p><h2>Давня історія</h2><a href="ancient.html"><strong>Давня історія України</strong><small>30 карток · Розпочати →</small></a><h2>Київська Русь</h2><a href="origins.html"><strong>Виникнення Київської Русі</strong><small>40 карток · Розпочати →</small></a><a href="flourishing.html"><strong>Розквіт Київської Русі</strong><small>47 карток · Розпочати →</small></a><a href="fragmentation.html"><strong>Роздробленість Київської Русі</strong><small>40 карток · Розпочати →</small></a><a href="Галицько_Волинська%20держава.html"><strong>Королівство Руське (Галицько-Волинська держава). Монгольська навала</strong><small>Флешкартки · Розпочати →</small></a><footer>Бібліотека поступово поповнюватиметься новими темами.</footer></main></body></html>
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>НМТ з історії України — флешкартки</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#192b42;font:17px system-ui,sans-serif}header{background:#263d75;color:white;padding:32px 20px}header div,main{max-width:850px;margin:auto}h1{font-size:clamp(27px,5vw,40px);margin:0}main{padding:24px 16px}a{display:block;background:white;border:1px solid #d4dff0;border-radius:16px;padding:22px;margin:14px 0;text-decoration:none;color:#263d75;box-shadow:0 3px 12px #14243d12}a:focus-visible{outline:3px solid #f4a900}strong{display:block;font-size:21px}small{display:block;margin-top:10px;color:#506078}footer{color:#506078;margin-top:32px}</style></head><body><header><div><h1>НМТ з історії України</h1><p>Бібліотека інтерактивних флешкарток</p></div></header><main><p>Оберіть тему для повторення та самоперевірки.</p><h2>Давня історія</h2><a href="ancient.html"><strong>Давня історія України</strong><small>30 карток · Розпочати →</small></a><h2>Київська Русь</h2><a href="origins.html"><strong>Виникнення Київської Русі</strong><small>40 карток · Розпочати →</small></a><a href="flourishing.html"><strong>Розквіт Київської Русі</strong><small>47 карток · Розпочати →</small></a><a href="fragmentation.html"><strong>Роздробленість Київської Русі</strong><small>40 карток · Розпочати →</small></a><a href="Галицько_Волинська%20держава.html"><strong>Королівство Руське (Галицько-Волинська держава). Монгольська навала</strong><small>Флешкартки · Розпочати →</small></a><footer>Бібліотека поступово поповнюватиметься новими темами.</footer></main>
+<section id="auto-discover-decks" hidden>
+<h2>Інші навчальні теми</h2>
+<div id="auto-deck-list" aria-live="polite"></div>
+</section>
+<script>
+(async function(){
+  const section=document.getElementById('auto-discover-decks');
+  const list=document.getElementById('auto-deck-list');
+  if(!section||!list)return;
+  const known=new Set(Array.from(document.querySelectorAll('main a[href]')).map(a=>decodeURIComponent(a.getAttribute('href').split('#')[0])));
+  try{
+    const response=await fetch('https://api.github.com/repos/gerasimmmz41-create/history-flashcards/contents/?ref=main',{cache:'no-store'});
+    if(!response.ok)throw new Error('Не вдалося отримати перелік файлів');
+    const files=await response.json();
+    const candidates=files.filter(file=>file.type==='file'&&/\.html$/i.test(file.name)&&!/^index(?:\s*\(|\.html)/i.test(file.name)&&!known.has(file.name));
+    for(const file of candidates){
+      try{
+        const rawUrl='https://raw.githubusercontent.com/gerasimmmz41-create/history-flashcards/main/'+encodeURIComponent(file.name);
+        const pageResponse=await fetch(rawUrl,{cache:'no-store'});
+        if(!pageResponse.ok)continue;
+        const html=await pageResponse.text();
+        const parsed=new DOMParser().parseFromString(html,'text/html');
+        const dataNode=parsed.querySelector('script#deck-data[type="application/json"]');
+        if(!dataNode)continue;
+        const deck=JSON.parse(dataNode.textContent);
+        if(!deck||!Array.isArray(deck.cards)||!deck.cards.length)continue;
+        const link=document.createElement('a');
+        link.href=encodeURIComponent(file.name).replace(/%2F/gi,'/');
+        const title=document.createElement('strong');
+        title.textContent=String(deck.title||file.name).replace(/\s*[·|—-]\s*\d+\s*флешкарток?\s*$/i,'');
+        const count=document.createElement('small');
+        count.textContent=deck.cards.length+' карток · Розпочати →';
+        link.append(title,count);
+        list.append(link);
+      }catch(fileError){console.warn('Не вдалося прочитати комплект:',file.name,fileError)}
+    }
+    if(list.children.length)section.hidden=false;
+  }catch(error){console.warn('Автоматичне оновлення бібліотеки тимчасово недоступне:',error)}
+})();
+</script>
+</body></html>
