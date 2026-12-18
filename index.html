@@ -13,7 +13,7 @@
     const response=await fetch('https://api.github.com/repos/gerasimmmz41-create/history-flashcards/contents/?ref=main',{cache:'no-store'});
     if(!response.ok)throw new Error('Не вдалося отримати перелік файлів');
     const files=await response.json();
-    const candidates=files.filter(file=>file.type==='file'&&/\.html$/i.test(file.name)&&!/^index(?:\s*\(|\.html)/i.test(file.name)&&!known.has(file.name));
+    const candidates=files.filter(file=>file.type==='file'&&/\.html$/i.test(file.name)&&!/index/i.test(file.name)&&!known.has(file.name));
     for(const file of candidates){
       try{
         const rawUrl='https://raw.githubusercontent.com/gerasimmmz41-create/history-flashcards/main/'+encodeURIComponent(file.name);
