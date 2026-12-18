@@ -22,8 +22,15 @@
         const html=await pageResponse.text();
         const parsed=new DOMParser().parseFromString(html,'text/html');
         const dataNode=parsed.querySelector('script#deck-data[type="application/json"]');
-        if(!dataNode)continue;
-        const deck=JSON.parse(dataNode.textContent);
+        let deck;
+        if(dataNode){
+          deck=JSON.parse(dataNode.textContent);
+        }else{
+          const sourceScript=parsed.querySelector('script:not([src])');
+          const match=sourceScript&&sourceScript.textContent.match(/(?:const|let|var)\\s+deck\\s*=\\s*(\\{[\\s\\S]*?\\})\\s*;/);
+          if(!match)continue;
+          deck=JSON.parse(match[1]);
+        }
         if(!deck||!Array.isArray(deck.cards)||!deck.cards.length)continue;
         const link=document.createElement('a');
         link.href=encodeURIComponent(file.name).replace(/%2F/gi,'/');
